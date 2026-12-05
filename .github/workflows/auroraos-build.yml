@@ -40,7 +40,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends python3-pip
-          python3 -m pip install --break-system-packages --upgrade "meson>=1.3.0"
+          python3 -m pip install --break-system-packages --upgrade "meson>=1.3.0" pillow
           meson --version
           rm -rf /var/lib/apt/lists/*
 
@@ -74,7 +74,7 @@ jobs:
       - name: Build and package AURC app
         run: |
           cmake --build build-auroraos --target easyrpg-player-bin --parallel 2
-          test -s build-auroraos/easyrpg-player.bin
+          test -s build-auroraos/EasyRPG.bin
           python3 -c "from pathlib import Path; p=Path('build-auroraos/easyrpg-player.bin'); d=p.read_bytes(); assert d[:4] == b'AURC'; assert len(d) > 36; print(f'AURC package verified: {len(d):,} bytes')"
           arm-none-eabi-size build-auroraos/easyrpg-player.elf
           sha256sum build-auroraos/easyrpg-player.bin
@@ -82,7 +82,7 @@ jobs:
       - name: Upload AuroraOS app
         uses: actions/upload-artifact@v4
         with:
-          name: easyrpg-player-auroraos
+          name: EasyRPG-AuroraOS
           path: build-auroraos/easyrpg-player.bin
           if-no-files-found: error
           retention-days: 14
