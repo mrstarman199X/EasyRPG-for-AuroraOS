@@ -28,6 +28,9 @@
 #  ifdef __vita__
 #    include <psp2/io/dirent.h>
 #    include <psp2/io/stat.h>
+#  elif defined(PLAYER_AURORAOS)
+#    include <aurora_app.h>
+#    include <sys/stat.h>
 #  else
 #    include <dirent.h>
 #    include <sys/stat.h>
@@ -147,6 +150,9 @@ namespace Platform {
 #elif defined(__vita__)
 		int dir_handle = -1;
 		struct SceIoDirent entry = {};
+#elif defined(PLAYER_AURORAOS)
+		FsDir* dir_handle = nullptr;
+		FsEntry entry = {};
 #else
 		DIR* dir_handle = nullptr;
 		struct dirent* entry = nullptr;
