@@ -688,6 +688,7 @@ elseif(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
 	target_sources(${PROJECT_NAME} PRIVATE
 		src/platform/auroraos/clock.h
 		src/platform/auroraos/input_buttons.cpp
+		src/platform/auroraos/pthread_shim.c
 		src/platform/auroraos/ui.cpp
 		src/platform/auroraos/ui.h)
 elseif(PLAYER_TARGET_PLATFORM STREQUAL "psvita")
