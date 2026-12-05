@@ -3,6 +3,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <unistd.h>
 
 #include "player.h"
 
@@ -16,6 +17,7 @@ int main(int argc, char** argv) {
     args.emplace_back("--project-path");
     args.emplace_back(app_dir());
 
+    if (chdir(app_dir()) != 0) return 1;
     Player::Init(std::move(args));
     Player::Run();
     return Player::exit_code;
