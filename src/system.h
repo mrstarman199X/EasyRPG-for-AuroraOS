@@ -53,6 +53,11 @@
 #  define SUPPORT_JOYSTICK
 #  define SUPPORT_JOYSTICK_AXIS
 #  define USE_CUSTOM_FILEBUF 4 * 1024
+#elif defined(PLAYER_AURORAOS)
+#  define SUPPORT_JOYSTICK
+#  define SUPPORT_JOYSTICK_AXIS
+#  define SUPPORT_TOUCH
+#  define USE_CUSTOM_FILEBUF 4 * 1024
 #elif defined(__vita__)
 #  define SUPPORT_JOYSTICK
 #  define SUPPORT_JOYSTICK_AXIS
