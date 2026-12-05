@@ -196,8 +196,8 @@ bool AuroraAudio::ReloadMusic() {
     if (handle < 0) return false;
     bgm_handle_ = handle;
     pool_bytes_ += bgm_bytes_;
-    if (bgm_active_ && !bgm_paused_) {
-        snd_music_volume(bgm_handle_, MusicVolume());
+    if (bgm_active_) {
+        snd_music_volume(bgm_handle_, bgm_paused_ ? 0 : MusicVolume());
         snd_music(bgm_handle_);
     }
     return true;
@@ -210,6 +210,7 @@ int AuroraAudio::MusicVolume() const {
 
 void AuroraAudio::BGM_Play(Filesystem_Stream::InputStream stream, int volume,
                            int pitch, int fadein, int balance) {
+    if (!snd_available()) return;
     (void)balance; // Aurora's SDK mixes PCM WAV input to mono.
     std::vector<uint8_t> pcm;
     uint32_t sample_rate = kOutputRate;
