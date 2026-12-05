@@ -80,6 +80,18 @@ fetch_tarball pixman-0.44.2 \
   https://github.com/X11Libre/mirror.fdo.pixman/archive/refs/tags/pixman-0.44.2.tar.gz \
   "$DEPS_SRC/pixman"
 
+# In Pixman 0.44.2 this helper's local values were declared as int even
+# though the called function accepts int32_t*. On ARM EABI, int32_t is long
+# int (still 32-bit), so GCC correctly diagnoses the pointer types as
+# incompatible. Keep the locals identical to the API types.
+PIXMAN_INLINES="$DEPS_SRC/pixman/pixman/pixman-inlines.h"
+sed -i \
+  -e 's/int width1 = \*width, left_pad1, right_pad1;/int32_t width1 = *width, left_pad1, right_pad1;/' \
+  -e 's/int width2 = \*width, left_pad2, right_pad2;/int32_t width2 = *width, left_pad2, right_pad2;/' \
+  "$PIXMAN_INLINES"
+grep -q 'int32_t width1 = \*width' "$PIXMAN_INLINES"
+grep -q 'int32_t width2 = \*width' "$PIXMAN_INLINES"
+
 CROSS_FILE="$DEPS_BUILD/auroraos-meson-cross.ini"
 cat > "$CROSS_FILE" <<EOF
 [binaries]
