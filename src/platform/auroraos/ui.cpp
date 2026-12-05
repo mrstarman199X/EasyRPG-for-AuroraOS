@@ -58,12 +58,10 @@ bool AuroraUi::ProcessEvents() {
     if (touch_enabled_ && hid_touch_held()) {
         mouse_pos.x = hid_touch_x();
         mouse_pos.y = hid_touch_y();
-        touch_input[0].x = mouse_pos.x;
-        touch_input[0].y = mouse_pos.y;
-        touch_input[0].pressed = true;
+        touch_input[0].Down(1, mouse_pos.x, mouse_pos.y);
         finger_input[0] = true;
     } else {
-        touch_input[0].pressed = false;
+        touch_input[0].Up();
         finger_input[0] = false;
     }
     return true;
