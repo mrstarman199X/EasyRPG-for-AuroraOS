@@ -907,6 +907,31 @@ set(PLAYER_BUILD_LIBLCF_GIT "https://github.com/EasyRPG/liblcf.git"
 set(PLAYER_BUILD_LIBLCF_BRANCH "master"
 	CACHE STRING "Branch of the liblcf repository to clone. Requires PLAYER_BUILD_LIBLCF=ON.")
 
+# AuroraOS does not ship a general C++ package manager or prebuilt portlibs.
+# Build the matching liblcf parser as part of Player and provide its tiny
+# required INI dependency from the tree. ICU/XML are off in the first memory-
+# constrained target profile; encoding beyond Windows-1252 is a known limit.
+if(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
+	enable_language(C)
+	list(PREPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/builds/auroraos/cmake")
+	if(NOT TARGET auroraos-inih)
+		add_library(auroraos-inih STATIC third_party/inih/ini.c)
+		target_include_directories(auroraos-inih PUBLIC
+			"${CMAKE_CURRENT_SOURCE_DIR}/third_party/inih")
+		add_library(inih::inih ALIAS auroraos-inih)
+	endif()
+	set(PLAYER_BUILD_LIBLCF ON CACHE BOOL
+		"Build liblcf for AuroraOS using the ARM946E-S toolchain" FORCE)
+	set(PLAYER_BUILD_LIBLCF_BRANCH "0.8.1" CACHE STRING
+		"Matching liblcf release for EasyRPG Player 0.8.1" FORCE)
+	set(LIBLCF_WITH_INI ON CACHE BOOL "INI support required by Player" FORCE)
+	set(LIBLCF_WITH_ICU OFF CACHE BOOL "Reduce memory footprint on AuroraOS" FORCE)
+	set(LIBLCF_WITH_XML OFF CACHE BOOL "XML support disabled in first AuroraOS profile" FORCE)
+	set(LIBLCF_ENABLE_TOOLS OFF CACHE BOOL "No target-side liblcf tools" FORCE)
+	set(LIBLCF_ENABLE_TESTS OFF CACHE BOOL "No target-side liblcf tests" FORCE)
+	set(LIBLCF_ENABLE_INSTALL OFF CACHE BOOL "No target-side liblcf install" FORCE)
+endif()
+
 if(PLAYER_BUILD_LIBLCF)
 	# liblcf is built as part of this cmake file
 	set(LIBLCF_PATH "${CMAKE_CURRENT_SOURCE_DIR}/lib/liblcf")
