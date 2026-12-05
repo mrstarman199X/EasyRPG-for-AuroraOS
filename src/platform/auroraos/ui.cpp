@@ -49,10 +49,12 @@ bool AuroraUi::ProcessEvents() {
     hid_cpad(&cx, &cy);
     analog_input.primary.x = static_cast<float>(cx) / 127.0f;
     analog_input.primary.y = static_cast<float>(cy) / 127.0f;
+#if defined(USE_JOYSTICK_AXIS) && defined(SUPPORT_JOYSTICK_AXIS)
     if (cx > 42) keys[Input::Keys::JOY_LSTICK_RIGHT] = true;
     if (cx < -42) keys[Input::Keys::JOY_LSTICK_LEFT] = true;
     if (cy > 42) keys[Input::Keys::JOY_LSTICK_UP] = true;
     if (cy < -42) keys[Input::Keys::JOY_LSTICK_DOWN] = true;
+#endif
 
     mouse_focus = true;
     if (touch_enabled_ && hid_touch_held()) {
