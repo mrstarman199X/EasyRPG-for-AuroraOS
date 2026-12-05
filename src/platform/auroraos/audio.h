@@ -2,7 +2,7 @@
 #ifndef EP_PLATFORM_AURORAOS_AUDIO_H
 #define EP_PLATFORM_AURORAOS_AUDIO_H
 
-#include_next "audio.h"
+#include "../../audio.h"
 #include <map>
 #include <memory>
 #include <string>
