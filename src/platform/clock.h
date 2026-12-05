@@ -22,7 +22,10 @@
 #include <type_traits>
 #include <thread>
 
-#if defined(__3DS__)
+#if defined(PLAYER_AURORAOS)
+#include "platform/auroraos/clock.h"
+using Platform_Clock = AuroraClock;
+#elif defined(__3DS__)
 #include "platform/3ds/clock.h"
 using Platform_Clock = CtrClock;
 #elif defined(__wii__)
