@@ -1,43 +1,32 @@
-# AuroraOS build target
+# AuroraOS native build
 
-This target uses EasyRPG Player's existing C++17 engine with an AuroraOS
-native UI, input, filesystem, clock and PCM audio backend. It does **not**
-link Citro2D, Horizon services, SDL or the 3DS homebrew runtime.
+The AuroraOS backend is a native EasyRPG Player target. It uses the official
+AuroraOS app runtime (AURC container), the ARM946E-S toolchain, native screen
+and input APIs, Aurora filesystem calls, and the PCM sound service.
 
-## Toolchain and libraries
+## Automated build
 
-The AuroraOS SDK is the C runtime and app-container provider. Set
-`AURORA_SDK` to the SDK directory containing `aurcc.py` and `include/`,
-and install devkitARM so both `arm-none-eabi-gcc` and
-`arm-none-eabi-g++` are on PATH.
+The repository includes an Actions workflow for this target. It prepares the
+ARM946E-S static dependencies, builds liblcf from the matching 0.8.1 tag,
+compiles the C++17 Player, and packages `easyrpg-player.bin` as an AuroraOS
+C-SDK app. A successful workflow publishes the app as an artifact.
 
-EasyRPG also needs target-built static libraries. Set `AURORA_PORTLIBS` to a
-prefix containing ARM946E-S / ARMv5TE builds of:
-
-- liblcf
-- Pixman
-- libpng and zlib
-- fmt
-
-Do not point this at the usual 3DS ARMv6K portlibs: those binaries target a
-different CPU architecture. Optional font, archive and compressed-audio
-libraries should remain disabled until separately built for ARM946E-S.
-
-The app uses the SDK's own startup/runtime objects and app linker script.
-`prepare_runtime.py` compiles those objects using the exact SDK build module;
-the C++ engine is linked with devkitARM's C++ runtime and then
-`package_app.py` wraps the ELF payload in an AURC container.
-
-## Configure
-
-From the repository root:
+For a manual build, use a devkitPro devkitARM environment and the AuroraOS
+source checkout (for `sdk/aurcc.py` and its runtime). The dependency helper
+builds static zlib, libpng, fmt and pixman for ARM946E-S; do not substitute the
+normal 3DS ARMv6K portlibs.
 
 ```sh
+export AURORA_SDK=/path/to/AuroraOS/sdk
+export AURORA_PORTLIBS="$PWD/builds/auroraos/portlibs"
+
+./builds/auroraos/build_portlibs.sh
+
 cmake -S . -B build-auroraos -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE=builds/auroraos/arm946e-s-toolchain.cmake \
   -DPLAYER_TARGET_PLATFORM=AuroraOS \
-  -DAURORA_SDK=/path/to/AuroraOS/sdk \
-  -DAURORA_PORTLIBS=/path/to/arm946e-s-prefix \
+  -DAURORA_SDK="$AURORA_SDK" \
+  -DAURORA_PORTLIBS="$AURORA_PORTLIBS" \
   -DPLAYER_WITH_FREETYPE=OFF \
   -DPLAYER_WITH_LHASA=OFF \
   -DPLAYER_WITH_NLOHMANN_JSON=OFF \
@@ -47,16 +36,25 @@ cmake --build build-auroraos --target easyrpg-player-bin
 ```
 
 The output is `build-auroraos/easyrpg-player.bin`. Copy it to
-`SD:/Aurora/Apps/C/`. The app's private data folder is created by AuroraOS;
-put a game containing `RPG_RT.ldb` and `RPG_RT.lmt` in that folder.
+`SD:/Aurora/Apps/C/`; its private data directory is created by AuroraOS.
+Place an RPG Maker 2000/2003 project (including `RPG_RT.ldb` and
+`RPG_RT.lmt`) in that directory.
 
-## Current platform limits
+## Current target profile and limitations
 
-- The top screen shows the complete game frame; the bottom screen shows an
-  enlarged view of the lower half, where RPG Maker message and battle windows
-  commonly appear.
-- Audio is decoded to mono 22.05 kHz PCM WAV before passing to AuroraOS.
-  Tracks/effects must fit the SDK's shared 10 MB sound pool. The SDK has no
-  streaming callback, true pause/seek, stereo balance, or mid-track pitch API.
-- This is a build path, not a claim that a target binary has been produced or
-  tested on hardware yet.
+- The first liblcf build disables ICU to keep the memory footprint manageable.
+  It consequently supports Windows-1252 text only. Japanese and other legacy
+  encodings still require a compact conversion solution.
+- liblcf XML support, FreeType/HarfBuzz, LZH archives and nlohmann JSON are
+  disabled in this profile. Standard binary RPG Maker 2000/2003 game data is
+  the intended input.
+- The top screen shows the full game view. The bottom screen enlarges the
+  lower half of the game canvas so dialogue and battle windows are easier to
+  read; touch coordinates map back into that lower portion.
+- Audio is decoded in bounded chunks into mono PCM WAV files and loaded into
+  Aurora's separate 10 MB sound pool. Tracks/effects are limited to an 8 MB
+  budget. The SDK does not provide streaming callbacks, a true pause/seek API,
+  stereo balance or mid-track pitch changes.
+- This profile is a compilation target; a packaged binary must still pass the
+  Actions build and then be tested on an Old 3DS before it can be described as
+  a working release.
