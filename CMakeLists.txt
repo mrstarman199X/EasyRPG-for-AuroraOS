@@ -1435,6 +1435,8 @@ elseif(PLAYER_CONSOLE_PORT AND NOT PLAYER_TARGET_PLATFORM STREQUAL "libretro")
 			-nostartfiles
 			-nostdlib
 			"-T${AURORA_SDK}/runtime/app.ld"
+			-Wl,--defsym=__exidx_start=0
+			-Wl,--defsym=__exidx_end=0
 			-Wl,--gc-sections
 			-Wl,--build-id=none
 			-Wl,--no-warn-rwx-segments)
