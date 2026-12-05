@@ -19,6 +19,7 @@ normal 3DS ARMv6K portlibs.
 ```sh
 export AURORA_SDK=/path/to/AuroraOS/sdk
 export AURORA_PORTLIBS="$PWD/builds/auroraos/portlibs"
+export PKG_CONFIG_PATH="$AURORA_PORTLIBS/lib/pkgconfig:$AURORA_PORTLIBS/share/pkgconfig"
 
 ./builds/auroraos/build_portlibs.sh
 
