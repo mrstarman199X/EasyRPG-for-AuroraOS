@@ -45,6 +45,7 @@ private:
     int LoadWave(const std::string& path, size_t bytes);
     int MusicVolume() const;
     static constexpr size_t kPoolBudget = 8 * 1024 * 1024;
+    size_t bgm_bytes_ = 0;
     static constexpr size_t kMaxSeHandles = 48;
 
     std::string bgm_path_;
