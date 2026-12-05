@@ -316,6 +316,9 @@ void AuroraAudio::BGM_Play(Filesystem_Stream::InputStream stream, int volume,
     // Keep the previous file intact until the replacement has decoded and
     // loaded successfully, so a failed change cannot break later BGM reloads.
     const bool previous_active = bgm_active_;
+    const bool previous_paused = bgm_paused_;
+    const std::string previous_type = bgm_type_;
+    const size_t previous_bytes = bgm_bytes_;
     ClearPool();
     bgm_path_ = path;
     bgm_bytes_ = bytes;
@@ -323,6 +326,9 @@ void AuroraAudio::BGM_Play(Filesystem_Stream::InputStream stream, int volume,
     if (bgm_handle_ < 0) {
         std::remove(path.c_str());
         bgm_path_ = previous_path;
+        bgm_bytes_ = previous_bytes;
+        bgm_type_ = previous_type;
+        bgm_paused_ = previous_paused;
         bgm_active_ = previous_active;
         if (previous_active && !ReloadMusic()) bgm_active_ = false;
         Output::Warning("AuroraOS could not load the decoded music WAV.");
