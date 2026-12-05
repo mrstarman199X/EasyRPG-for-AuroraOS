@@ -1,0 +1,73 @@
+name: AuroraOS native build
+
+on:
+  push:
+    branches:
+      - auroraos-port-work
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-auroraos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: devkitpro/devkitarm:20260610
+      options: --user root
+    steps:
+      - name: Checkout Player port
+        uses: actions/checkout@v4
+
+      - name: Checkout AuroraOS SDK
+        uses: actions/checkout@v4
+        with:
+          repository: TeamAuroraOS/AuroraOS
+          path: AuroraOS
+
+      - name: Install Meson
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends meson
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Build ARM946E-S static libraries
+        env:
+          AURORA_PORTLIBS: ${{ github.workspace }}/builds/auroraos/portlibs
+          JOBS: 2
+        run: ./builds/auroraos/build_portlibs.sh
+
+      - name: Configure AuroraOS target
+        env:
+          AURORA_SDK: ${{ github.workspace }}/AuroraOS/sdk
+          AURORA_PORTLIBS: ${{ github.workspace }}/builds/auroraos/portlibs
+        run: |
+          cmake -S . -B build-auroraos -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=builds/auroraos/arm946e-s-toolchain.cmake \
+            -DPLAYER_TARGET_PLATFORM=AuroraOS \
+            -DAURORA_SDK="$AURORA_SDK" \
+            -DAURORA_PORTLIBS="$AURORA_PORTLIBS" \
+            -DPLAYER_WITH_FREETYPE=OFF \
+            -DPLAYER_WITH_LHASA=OFF \
+            -DPLAYER_WITH_NLOHMANN_JSON=OFF \
+            -DPLAYER_ENABLE_TESTS=OFF \
+            -DPLAYER_ENABLE_BENCHMARKS=OFF
+
+      - name: Build and package AURC app
+        run: |
+          cmake --build build-auroraos --target easyrpg-player-bin --parallel 2
+          test -s build-auroraos/easyrpg-player.bin
+          python3 -c "from pathlib import Path; p=Path('build-auroraos/easyrpg-player.bin'); d=p.read_bytes(); assert d[:4] == b'AURC'; assert len(d) > 36; print(f'AURC package verified: {len(d):,} bytes')"
+          arm-none-eabi-size build-auroraos/easyrpg-player.elf
+
+      - name: Upload AuroraOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: easyrpg-player-auroraos
+          path: build-auroraos/easyrpg-player.bin
+          if-no-files-found: error
+          retention-days: 14
