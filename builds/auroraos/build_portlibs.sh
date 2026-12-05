@@ -60,6 +60,12 @@ cmake_install zlib "$DEPS_SRC/zlib" \
   -DZLIB_BUILD_EXAMPLES=OFF \
   -DZLIB_BUILD_TESTING=OFF
 
+# zlib 1.3.1's CMake install target is named libzlib.a, while downstream
+# consumers (including libpng and CMake's FindZLIB) expect libz.a.
+if [[ -f "$PREFIX/lib/libzlib.a" && ! -e "$PREFIX/lib/libz.a" ]]; then
+  ln -s libzlib.a "$PREFIX/lib/libz.a"
+fi
+
 fetch_tarball fmt-10.2.1 \
   https://github.com/fmtlib/fmt/archive/refs/tags/10.2.1.tar.gz \
   "$DEPS_SRC/fmt"
