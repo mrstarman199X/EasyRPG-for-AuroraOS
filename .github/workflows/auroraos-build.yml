@@ -66,7 +66,10 @@ jobs:
             -DPLAYER_WITH_LHASA=OFF \
             -DPLAYER_WITH_NLOHMANN_JSON=OFF \
             -DPLAYER_ENABLE_TESTS=OFF \
-            -DPLAYER_ENABLE_BENCHMARKS=OFF
+            -DPLAYER_ENABLE_BENCHMARKS=OFF \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" \
+            -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG"
 
       - name: Build and package AURC app
         run: |
@@ -74,6 +77,7 @@ jobs:
           test -s build-auroraos/easyrpg-player.bin
           python3 -c "from pathlib import Path; p=Path('build-auroraos/easyrpg-player.bin'); d=p.read_bytes(); assert d[:4] == b'AURC'; assert len(d) > 36; print(f'AURC package verified: {len(d):,} bytes')"
           arm-none-eabi-size build-auroraos/easyrpg-player.elf
+          sha256sum build-auroraos/easyrpg-player.bin
 
       - name: Upload AuroraOS app
         uses: actions/upload-artifact@v4
