@@ -75,14 +75,14 @@ jobs:
         run: |
           cmake --build build-auroraos --target easyrpg-player-bin --parallel 2
           test -s build-auroraos/EasyRPG.bin
-          python3 -c "from pathlib import Path; p=Path('build-auroraos/easyrpg-player.bin'); d=p.read_bytes(); assert d[:4] == b'AURC'; assert len(d) > 36; print(f'AURC package verified: {len(d):,} bytes')"
+          python3 -c "from pathlib import Path; p=Path('build-auroraos/EasyRPG.bin'); d=p.read_bytes(); assert d[:4] == b'AURC'; assert len(d) > 36; print(f'AURC package verified: {len(d):,} bytes')"
           arm-none-eabi-size build-auroraos/easyrpg-player.elf
-          sha256sum build-auroraos/easyrpg-player.bin
+          sha256sum build-auroraos/EasyRPG.bin
 
       - name: Upload AuroraOS app
         uses: actions/upload-artifact@v4
         with:
           name: EasyRPG-AuroraOS
-          path: build-auroraos/easyrpg-player.bin
+          path: build-auroraos/EasyRPG.bin
           if-no-files-found: error
           retention-days: 14
