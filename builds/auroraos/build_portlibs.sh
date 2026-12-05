@@ -178,7 +178,7 @@ needs_exe_wrapper = true
 pkg_config_libdir = ['$PREFIX/lib/pkgconfig', '$PREFIX/share/pkgconfig']
 
 [built-in options]
-c_args = ['-mcpu=arm946e-s', '-march=armv5te', '-marm', '-mthumb-interwork', '-mno-unaligned-access', '-ffunction-sections', '-fdata-sections']
+c_args = ['-mcpu=arm946e-s', '-march=armv5te', '-marm', '-mthumb-interwork', '-mno-unaligned-access', '-ffunction-sections', '-fdata-sections', '-DPIXMAN_NO_TLS']
 c_link_args = ['-mcpu=arm946e-s', '-march=armv5te', '-marm', '-mthumb-interwork']
 default_library = 'static'
 EOF
