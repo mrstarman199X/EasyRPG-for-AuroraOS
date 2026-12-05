@@ -8,7 +8,7 @@
 class AuroraUi final : public BaseUi {
 public:
     AuroraUi(int width, int height, const Game_Config& cfg);
-    ~AuroraUi() override = default;
+    ~AuroraUi() override;
     void UpdateDisplay() override;
     bool ProcessEvents() override;
     void ToggleStretch() override;
