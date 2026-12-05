@@ -43,6 +43,8 @@ jobs:
 
       - name: Configure AuroraOS target
         env:
+          PKG_CONFIG_PATH: ${{ github.workspace }}/builds/auroraos/portlibs/lib/pkgconfig:${{ github.workspace }}/builds/auroraos/portlibs/share/pkgconfig
+          PKG_CONFIG_LIBDIR: ${{ github.workspace }}/builds/auroraos/portlibs/lib/pkgconfig:${{ github.workspace }}/builds/auroraos/portlibs/share/pkgconfig
           AURORA_SDK: ${{ github.workspace }}/AuroraOS/sdk
           AURORA_PORTLIBS: ${{ github.workspace }}/builds/auroraos/portlibs
         run: |
