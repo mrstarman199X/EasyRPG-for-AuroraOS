@@ -16,7 +16,7 @@ def main() -> int:
     parser.add_argument("--sdk", required=True, help="AuroraOS sdk/ directory")
     parser.add_argument("--build-dir", required=True)
     parser.add_argument("--cmake-out", required=True)
-    parser.add_argument("--name", default="easyrpg-player")
+    parser.add_argument("--name", default="EasyRPG")
     parser.add_argument("--icon")
     parser.add_argument("--rebuild", action="store_true")
     args = parser.parse_args()
