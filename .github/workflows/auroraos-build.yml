@@ -29,6 +29,13 @@ jobs:
           repository: TeamAuroraOS/AuroraOS
           path: AuroraOS
 
+      # Keep the SDK compiler discoverable by both CMake and aurcc.py.
+      - name: Add devkitARM toolchain to PATH
+        shell: bash
+        run: |
+          echo "$DEVKITPRO/devkitARM/bin" >> "$GITHUB_PATH"
+          "$DEVKITPRO/devkitARM/bin/arm-none-eabi-gcc" --version
+
       - name: Install recent Meson
         run: |
           apt-get update
