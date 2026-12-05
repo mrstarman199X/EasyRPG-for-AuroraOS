@@ -555,7 +555,7 @@ elseif(PS4)
 	set(PLAYER_TARGET_PLATFORM "SDL2" CACHE STRING "Platform to compile for.")
 else()
 	set(PLAYER_TARGET_PLATFORM "SDL3" CACHE STRING "Platform to compile for. Options: SDL3 SDL2 SDL1 libretro")
-	set_property(CACHE PLAYER_TARGET_PLATFORM PROPERTY STRINGS SDL3 SDL2 SDL1 libretro)
+	set_property(CACHE PLAYER_TARGET_PLATFORM PROPERTY STRINGS SDL3 SDL2 SDL1 libretro AuroraOS)
 endif()
 set(PLAYER_BUILD_EXECUTABLE ON)
 set(PLAYER_TEST_LIBRARIES ${PROJECT_NAME})
@@ -1426,7 +1426,10 @@ elseif(PLAYER_CONSOLE_PORT AND NOT PLAYER_TARGET_PLATFORM STREQUAL "libretro")
 			${AURORA_RUNTIME_OBJECTS})
 		target_link_libraries(easyrpg-player
 			${PROJECT_NAME}
-			-Wl,--start-group stdc++ supc++ c m gcc -Wl,--end-group)
+			-Wl,--start-group
+			lcf PNG::PNG fmt::fmt PIXMAN::PIXMAN
+			stdc++ supc++ c m gcc
+			-Wl,--end-group)
 		target_link_options(easyrpg-player PRIVATE
 			-nostartfiles
 			-nostdlib
