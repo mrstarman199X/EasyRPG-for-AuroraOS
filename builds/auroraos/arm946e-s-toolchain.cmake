@@ -20,10 +20,10 @@ set(CMAKE_NM           "${DEVKITARM}/bin/arm-none-eabi-nm")
 set(CMAKE_OBJCOPY      "${DEVKITARM}/bin/arm-none-eabi-objcopy")
 
 set(AURORA_ARCH_FLAGS
-  "-mcpu=arm946e-s -march=armv5te -marm -mthumb-interwork -mno-unaligned-access -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti -fno-unwind-tables -fno-asynchronous-unwind-tables"
+  "-mcpu=arm946e-s -march=armv5te -marm -mthumb-interwork -mno-unaligned-access -ffunction-sections -fdata-sections"
 )
 set(CMAKE_C_FLAGS_INIT "${AURORA_ARCH_FLAGS}")
-set(CMAKE_CXX_FLAGS_INIT "${AURORA_ARCH_FLAGS} -std=gnu++17")
+set(CMAKE_CXX_FLAGS_INIT "${AURORA_ARCH_FLAGS} -std=gnu++17 -fno-exceptions -fno-rtti -fno-unwind-tables -fno-asynchronous-unwind-tables")
 set(CMAKE_ASM_FLAGS_INIT "-mcpu=arm946e-s -march=armv5te -marm -mthumb-interwork")
 
 # Do not try to run target programs during configuration.
