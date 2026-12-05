@@ -116,8 +116,8 @@ bool decode_to_wave(const std::string& path, AudioDecoderBase& decoder,
     const uint32_t base_rate = frequency > 32000
         ? kPreferredRate : static_cast<uint32_t>(frequency);
     const int safe_pitch = std::max(50, std::min(200, pitch));
-    wave_rate = std::min<uint32_t>(32000,
-        base_rate * static_cast<uint32_t>(safe_pitch) / 100);
+    wave_rate = std::max<uint32_t>(1, std::min<uint32_t>(32000,
+        base_rate * static_cast<uint32_t>(safe_pitch) / 100));
     const uint32_t resample_rate = std::max<uint32_t>(1,
         wave_rate * 100 / static_cast<uint32_t>(safe_pitch));
 
