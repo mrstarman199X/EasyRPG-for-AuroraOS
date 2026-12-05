@@ -56,7 +56,7 @@ bool AuroraUi::ProcessEvents() {
     int cx = 0, cy = 0;
     hid_cpad(&cx, &cy);
     analog_input.primary.x = static_cast<float>(cx) / 127.0f;
-    analog_input.primary.y = static_cast<float>(cy) / 127.0f;
+    analog_input.primary.y = -static_cast<float>(cy) / 127.0f;
 #if defined(USE_JOYSTICK_AXIS) && defined(SUPPORT_JOYSTICK_AXIS)
     if (cx > 42) keys[Input::Keys::JOY_LSTICK_RIGHT] = true;
     if (cx < -42) keys[Input::Keys::JOY_LSTICK_LEFT] = true;
@@ -66,8 +66,11 @@ bool AuroraUi::ProcessEvents() {
 
     mouse_focus = true;
     if (touch_enabled_ && hid_touch_held()) {
-        mouse_pos.x = hid_touch_x();
-        mouse_pos.y = hid_touch_y();
+        mouse_pos.x = hid_touch_x() * current_display_mode.width /
+                      SCREEN_BOTTOM_WIDTH;
+        const int lower_start = current_display_mode.height / 2;
+        mouse_pos.y = lower_start + hid_touch_y() *
+            (current_display_mode.height - lower_start) / SCREEN_HEIGHT;
         touch_input[0].Down(1, mouse_pos.x, mouse_pos.y);
         finger_input[0] = true;
     } else {
