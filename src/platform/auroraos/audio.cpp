@@ -159,7 +159,7 @@ bool decode_to_wave(const std::string& path, AudioDecoderBase& decoder,
 
     auto push_sample = [&](int32_t value) -> bool {
         const int16_t sample = static_cast<int16_t>(
-            std::max(-32768, std::min(32767, value)));
+            std::max<int32_t>(-32768, std::min<int32_t>(32767, value)));
         const uint16_t bits = static_cast<uint16_t>(sample);
         output.push_back(static_cast<uint8_t>(bits & 0xff));
         output.push_back(static_cast<uint8_t>(bits >> 8));
