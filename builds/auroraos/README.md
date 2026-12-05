@@ -39,7 +39,7 @@ cmake -S . -B build-auroraos -G Ninja \
 cmake --build build-auroraos --target easyrpg-player-bin
 ```
 
-The output is `build-auroraos/easyrpg-player.bin`. Copy it to
+The output is `build-auroraos/EasyRPG.bin`. Copy it to
 `SD:/Aurora/Apps/C/`; AuroraOS creates the app data directory `SD:/Aurora/Apps/C/EasyRPG/` on first launch.
 Place each complete RPG Maker 2000/2003 game folder directly inside `SD:/Aurora/Apps/C/EasyRPG/`. Each game folder should contain `RPG_RT.ldb` and `RPG_RT.lmt`; the in-app browser lists those folders.
 
