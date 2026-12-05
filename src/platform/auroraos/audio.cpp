@@ -25,7 +25,7 @@
 
 namespace {
 constexpr uint32_t kOutputRate = 22050;
-constexpr size_t kMaxDecodedBytes = AuroraAudio::kPoolBudget;
+constexpr size_t kMaxDecodedBytes = 8 * 1024 * 1024;
 
 void put16(std::ofstream& f, uint16_t v) {
     const char b[2] = {static_cast<char>(v), static_cast<char>(v >> 8)};
@@ -195,6 +195,7 @@ bool AuroraAudio::ReloadMusic() {
     const int handle = snd_load(bgm_path_.c_str());
     if (handle < 0) return false;
     bgm_handle_ = handle;
+    pool_bytes_ += bgm_bytes_;
     if (bgm_active_ && !bgm_paused_) {
         snd_music_volume(bgm_handle_, MusicVolume());
         snd_music(bgm_handle_);
@@ -225,6 +226,7 @@ void AuroraAudio::BGM_Play(Filesystem_Stream::InputStream stream, int volume,
         bgm_active_ = false;
         return;
     }
+    bgm_bytes_ = pcm.size();
     bgm_handle_ = LoadWave(bgm_path_, pcm.size());
     if (bgm_handle_ < 0) {
         Output::Warning("AuroraOS could not load the music track (audio pool full or unsupported WAV).");
