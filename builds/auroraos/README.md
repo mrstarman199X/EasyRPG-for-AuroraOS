@@ -7,7 +7,7 @@ and input APIs, Aurora filesystem calls, and the PCM sound service.
 ## Automated build
 
 The repository includes an Actions workflow for this target. It prepares the
-ARM946E-S static dependencies, builds liblcf from the matching 0.8.1 tag,
+ARM946E-S static dependencies, builds liblcf from its current upstream `master` branch (needed for the Maniac save fields used by this Player revision),
 compiles the C++17 Player, and packages `easyrpg-player.bin` as an AuroraOS
 C-SDK app. A successful workflow publishes the app as an artifact.
 
@@ -31,7 +31,10 @@ cmake -S . -B build-auroraos -G Ninja \
   -DPLAYER_WITH_FREETYPE=OFF \
   -DPLAYER_WITH_LHASA=OFF \
   -DPLAYER_WITH_NLOHMANN_JSON=OFF \
-  -DPLAYER_ENABLE_TESTS=OFF
+  -DPLAYER_ENABLE_TESTS=OFF \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" \
+  -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG"
 
 cmake --build build-auroraos --target easyrpg-player-bin
 ```
