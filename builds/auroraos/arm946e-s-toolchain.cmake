@@ -23,7 +23,9 @@ set(AURORA_ARCH_FLAGS
   "-mcpu=arm946e-s -march=armv5te -marm -mthumb-interwork -mno-unaligned-access -ffunction-sections -fdata-sections"
 )
 set(CMAKE_C_FLAGS_INIT "${AURORA_ARCH_FLAGS}")
-set(CMAKE_CXX_FLAGS_INIT "${AURORA_ARCH_FLAGS} -std=gnu++17 -fno-exceptions -fno-rtti -fno-unwind-tables -fno-asynchronous-unwind-tables")
+set(CMAKE_CXX_FLAGS_INIT "${AURORA_ARCH_FLAGS} -std=gnu++17")
+string(APPEND CMAKE_CXX_FLAGS_INIT " -fno-exceptions -fno-rtti")
+string(APPEND CMAKE_CXX_FLAGS_INIT " -fno-unwind-tables -fno-asynchronous-unwind-tables")
 set(CMAKE_ASM_FLAGS_INIT "-mcpu=arm946e-s -march=armv5te -marm -mthumb-interwork")
 
 # Do not try to run target programs during configuration.
