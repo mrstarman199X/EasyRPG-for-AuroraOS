@@ -34,13 +34,6 @@ public:
     void vGetConfig(Game_ConfigAudio& cfg) const override;
 
 private:
-    bool WriteWave(const std::string& path, const std::vector<uint8_t>& pcm,
-                   uint32_t sample_rate) const;
-    bool DecodeToPcm(Filesystem_Stream::InputStream stream, int pitch,
-                     std::vector<uint8_t>& pcm, uint32_t& sample_rate,
-                     std::string& type);
-    bool DecodeSeToPcm(std::unique_ptr<AudioSeCache>& se, int pitch,
-                       std::vector<uint8_t>& pcm, uint32_t& sample_rate);
     void ClearPool();
     bool ReloadMusic();
     int LoadWave(const std::string& path, size_t bytes);
