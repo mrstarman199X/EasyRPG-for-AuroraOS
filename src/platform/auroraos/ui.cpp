@@ -33,6 +33,8 @@ AuroraUi::AuroraUi(int width, int height, const Game_Config& cfg)
 #endif
 }
 
+AuroraUi::~AuroraUi() = default;
+
 bool AuroraUi::ProcessEvents() {
     if (!app_loop()) return false;
     const uint32_t held = hid_keys_held();
@@ -108,14 +110,40 @@ void AuroraUi::UpdateDisplay() {
         }
     }
     gfx_mark(SCREEN_TOP);
+
+    // The bottom screen magnifies the lower half of the game canvas. RPG
+    // Maker message windows and battle commands usually occupy this region.
+    uint8_t* lower = gfx_framebuffer(SCREEN_BOTTOM);
+    if (lower) {
+        const int crop_y = src_h / 2;
+        const int crop_h = std::max(1, src_h - crop_y);
+        const int lower_w = SCREEN_BOTTOM_WIDTH;
+        const int lower_h = SCREEN_HEIGHT;
+        for (int x = 0; x < lower_w; ++x) {
+            const int sx = std::min(src_w - 1, (x * src_w) / lower_w);
+            for (int y = 0; y < lower_h; ++y) {
+                const int sy = std::min(src_h - 1,
+                    crop_y + (y * crop_h) / lower_h);
+                const uint8_t* p = src + sy * src_pitch + sx * 4;
+                uint8_t* q = lower + ((x * SCREEN_HEIGHT) +
+                    (SCREEN_HEIGHT - 1 - y)) * 3;
+                q[0] = p[0];
+                q[1] = p[1];
+                q[2] = p[2];
+            }
+        }
+        gfx_mark(SCREEN_BOTTOM);
+    }
 }
 
 void AuroraUi::ToggleStretch() {
     stretch_ = !stretch_;
+    vcfg.stretch.Set(stretch_);
 }
 
 void AuroraUi::ToggleTouchUi() {
     touch_enabled_ = !touch_enabled_;
+    vcfg.touch_ui.Set(touch_enabled_);
 }
 
 #ifdef SUPPORT_AUDIO
