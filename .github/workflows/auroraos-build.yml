@@ -39,7 +39,7 @@ jobs:
         env:
           AURORA_PORTLIBS: ${{ github.workspace }}/builds/auroraos/portlibs
           JOBS: 2
-        run: ./builds/auroraos/build_portlibs.sh
+        run: bash ./builds/auroraos/build_portlibs.sh
 
       - name: Configure AuroraOS target
         env:
