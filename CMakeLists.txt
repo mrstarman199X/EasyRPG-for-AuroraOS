@@ -922,8 +922,8 @@ if(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
 	endif()
 	set(PLAYER_BUILD_LIBLCF ON CACHE BOOL
 		"Build liblcf for AuroraOS using the ARM946E-S toolchain" FORCE)
-	set(PLAYER_BUILD_LIBLCF_BRANCH "0.8.1" CACHE STRING
-		"Matching liblcf release for EasyRPG Player 0.8.1" FORCE)
+	set(PLAYER_BUILD_LIBLCF_BRANCH "master" CACHE STRING
+		"liblcf branch compatible with this Player source tree" FORCE)
 	set(LIBLCF_WITH_INI ON CACHE BOOL "INI support required by Player" FORCE)
 	set(LIBLCF_WITH_ICU OFF CACHE BOOL "Reduce memory footprint on AuroraOS" FORCE)
 	set(LIBLCF_WITH_XML OFF CACHE BOOL "XML support disabled in first AuroraOS profile" FORCE)
