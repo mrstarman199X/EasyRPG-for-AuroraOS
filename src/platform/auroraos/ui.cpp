@@ -91,8 +91,10 @@ void AuroraUi::UpdateDisplay() {
     const int dst_h = SCREEN_HEIGHT;
     const float scale = std::min(static_cast<float>(dst_w) / src_w,
                                  static_cast<float>(dst_h) / src_h);
-    const int draw_w = std::max(1, static_cast<int>(src_w * scale));
-    const int draw_h = std::max(1, static_cast<int>(src_h * scale));
+    const int draw_w = stretch_ ? dst_w :
+        std::max(1, static_cast<int>(src_w * scale));
+    const int draw_h = stretch_ ? dst_h :
+        std::max(1, static_cast<int>(src_h * scale));
     const int left = (dst_w - draw_w) / 2;
     const int top = (dst_h - draw_h) / 2;
 
