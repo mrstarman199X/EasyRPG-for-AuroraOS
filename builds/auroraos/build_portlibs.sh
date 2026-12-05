@@ -88,9 +88,11 @@ PIXMAN_INLINES="$DEPS_SRC/pixman/pixman/pixman-inlines.h"
 sed -i \
   -e 's/int width1 = \*width, left_pad1, right_pad1;/int32_t width1 = *width, left_pad1, right_pad1;/' \
   -e 's/int width2 = \*width, left_pad2, right_pad2;/int32_t width2 = *width, left_pad2, right_pad2;/' \
+  -e 's/repeat (pixman_repeat_t repeat, int \*c, int size)/repeat (pixman_repeat_t repeat, pixman_fixed_t *c, pixman_fixed_t size)/' \
   "$PIXMAN_INLINES"
 grep -q 'int32_t width1 = \*width' "$PIXMAN_INLINES"
 grep -q 'int32_t width2 = \*width' "$PIXMAN_INLINES"
+grep -q 'repeat (pixman_repeat_t repeat, pixman_fixed_t \*c, pixman_fixed_t size)' "$PIXMAN_INLINES"
 
 CROSS_FILE="$DEPS_BUILD/auroraos-meson-cross.ini"
 cat > "$CROSS_FILE" <<EOF
