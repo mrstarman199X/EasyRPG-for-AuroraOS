@@ -1,9 +1,20 @@
 /* AuroraOS SDK clock adapter. */
 #ifndef EP_PLATFORM_AURORAOS_CLOCK_H
 #define EP_PLATFORM_AURORAOS_CLOCK_H
-#include <aurora_app.h>
+
 #include <chrono>
 #include <cstdint>
+#include <stdint.h>
+
+/*
+ * Keep aurora_app.h out of this widely included header: its Screen enum
+ * collides with EasyRPG's Screen class. These are the only SDK entry points
+ * needed by the clock adapter.
+ */
+extern "C" {
+uint64_t sys_micros(void);
+void sys_sleep(uint32_t ms);
+}
 
 struct AuroraClock {
     using rep = int64_t;
