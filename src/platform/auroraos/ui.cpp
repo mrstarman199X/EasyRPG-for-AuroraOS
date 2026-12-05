@@ -16,8 +16,8 @@
 AuroraUi::AuroraUi(int width, int height, const Game_Config& cfg)
     : BaseUi(cfg) {
     SetIsFullscreen(true);
-    stretch_ = cfg.video.stretch.Get();
-    touch_enabled_ = cfg.video.touch_ui.Get();
+    stretch_ = vcfg.stretch.Get();
+    touch_enabled_ = vcfg.touch_ui.Get();
     current_display_mode.width = width;
     current_display_mode.height = height;
     current_display_mode.bpp = 32;
@@ -28,7 +28,7 @@ AuroraUi::AuroraUi(int width, int height, const Game_Config& cfg)
 }
 
 bool AuroraUi::ProcessEvents() {
-    hid_scan();
+    if (!app_loop()) return false;
     const uint32_t held = hid_keys_held();
 
     keys[Input::Keys::JOY_DPAD_UP] = (held & KEY_UP) != 0;
@@ -100,7 +100,6 @@ void AuroraUi::UpdateDisplay() {
         }
     }
     gfx_mark(SCREEN_TOP);
-    gfx_present();
 }
 
 void AuroraUi::ToggleStretch() {
