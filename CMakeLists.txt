@@ -679,8 +679,8 @@ elseif(PLAYER_TARGET_PLATFORM STREQUAL "3ds")
 		src/platform/3ds/ui.h)
 	target_link_libraries(${PROJECT_NAME} 3ds-assets)
 elseif(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
-	if(NOT DEFINED AURORA_SDK)
-		message(FATAL_ERROR "Set AURORA_SDK to the AuroraOS SDK directory")
+	if(NOT EXISTS "${AURORA_SDK}/aurcc.py" OR NOT EXISTS "${AURORA_SDK}/include/aurora_app.h")
+		message(FATAL_ERROR "Set AURORA_SDK to the AuroraOS sdk/ directory (containing aurcc.py and include/aurora_app.h)")
 	endif()
 	set(PLAYER_CONSOLE_PORT ON)
 	target_compile_definitions(${PROJECT_NAME} PUBLIC PLAYER_UI=AuroraUi PLAYER_AURORAOS)
@@ -1379,9 +1379,51 @@ elseif(PLAYER_CONSOLE_PORT AND NOT PLAYER_TARGET_PLATFORM STREQUAL "libretro")
 			DESTINATION . COMPONENT wiiu)
 		set(CPACK_PLATFORM "wiiu")
 	elseif(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
-		add_executable(easyrpg-player src/platform/auroraos/main.cpp)
-		target_link_libraries(easyrpg-player ${PROJECT_NAME})
-		set_target_properties(easyrpg-player PROPERTIES OUTPUT_NAME "easyrpg-player")
+		find_package(Python3 COMPONENTS Interpreter REQUIRED)
+		set(AURORA_RUNTIME_CMAKE "${CMAKE_CURRENT_BINARY_DIR}/aurora-runtime-objects.cmake")
+		execute_process(
+			COMMAND ${Python3_EXECUTABLE}
+				${CMAKE_CURRENT_SOURCE_DIR}/builds/auroraos/prepare_runtime.py
+				--sdk "${AURORA_SDK}"
+				--build-dir "${CMAKE_CURRENT_BINARY_DIR}/aurora-sdk-runtime"
+				--cmake-out "${AURORA_RUNTIME_CMAKE}"
+				--name "easyrpg-player"
+			RESULT_VARIABLE AURORA_RUNTIME_RESULT)
+		if(NOT AURORA_RUNTIME_RESULT EQUAL 0)
+			message(FATAL_ERROR "Could not prepare AuroraOS SDK runtime objects")
+		endif()
+		include("${AURORA_RUNTIME_CMAKE}")
+
+		set(CMAKE_EXECUTABLE_SUFFIX .elf)
+		add_executable(easyrpg-player
+			src/platform/auroraos/main.cpp
+			${AURORA_APP_HEADER_OBJECT}
+			${AURORA_RUNTIME_OBJECTS})
+		target_link_libraries(easyrpg-player
+			${PROJECT_NAME}
+			-Wl,--start-group stdc++ supc++ c m gcc -Wl,--end-group)
+		target_link_options(easyrpg-player PRIVATE
+			-nostartfiles
+			-nostdlib
+			"-T${AURORA_SDK}/runtime/app.ld"
+			-Wl,--gc-sections
+			-Wl,--build-id=none
+			-Wl,--no-warn-rwx-segments)
+		set_target_properties(easyrpg-player PROPERTIES
+			OUTPUT_NAME "easyrpg-player"
+			SUFFIX ".elf")
+
+		set(AURORA_APP_BIN "${CMAKE_CURRENT_BINARY_DIR}/easyrpg-player.bin")
+		add_custom_command(OUTPUT "${AURORA_APP_BIN}"
+			COMMAND ${Python3_EXECUTABLE}
+				${CMAKE_CURRENT_SOURCE_DIR}/builds/auroraos/package_app.py
+				--elf "$<TARGET_FILE:easyrpg-player>"
+				--output "${AURORA_APP_BIN}"
+				--name "easyrpg-player"
+			DEPENDS easyrpg-player
+			VERBATIM)
+		add_custom_target(easyrpg-player-bin ALL DEPENDS "${AURORA_APP_BIN}")
+		install(FILES "${AURORA_APP_BIN}" DESTINATION . COMPONENT AuroraOS)
 elseif(VITA)
 		set(CMAKE_EXECUTABLE_SUFFIX .elf)
 		add_executable(easyrpg-player src/platform/psvita/main.cpp)
