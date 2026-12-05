@@ -88,11 +88,70 @@ PIXMAN_INLINES="$DEPS_SRC/pixman/pixman/pixman-inlines.h"
 sed -i \
   -e 's/int width1 = \*width, left_pad1, right_pad1;/int32_t width1 = *width, left_pad1, right_pad1;/' \
   -e 's/int width2 = \*width, left_pad2, right_pad2;/int32_t width2 = *width, left_pad2, right_pad2;/' \
-  -e 's/repeat (pixman_repeat_t repeat, int \*c, int size)/repeat (pixman_repeat_t repeat, pixman_fixed_t *c, pixman_fixed_t size)/' \
   "$PIXMAN_INLINES"
+
+# Pixman also uses its repeat helper with ordinary integer pixel coordinates
+# and with 16.16 fixed-point coordinates. ARM EABI's int32_t is long int,
+# unlike int, so keep both correctly typed overload-equivalents in C.
+python3 - "$PIXMAN_INLINES" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text()
+signature = """static force_inline pixman_bool_t
+repeat (pixman_repeat_t repeat, int *c, int size)
+{
+    if (repeat == PIXMAN_REPEAT_NONE)
+    {
+	if (*c < 0 || *c >= size)
+	    return FALSE;
+    }
+    else if (repeat == PIXMAN_REPEAT_NORMAL)
+    {
+	while (*c >= size)
+	    *c -= size;
+	while (*c < 0)
+	    *c += size;
+    }
+    else if (repeat == PIXMAN_REPEAT_PAD)
+    {
+	*c = CLIP (*c, 0, size - 1);
+    }
+    else /* REFLECT */
+    {
+	*c = MOD (*c, size * 2);
+	if (*c >= size)
+	    *c = size * 2 - *c - 1;
+    }
+    return TRUE;
+}"""
+fixed = signature.replace(
+    "repeat (pixman_repeat_t repeat, int *c, int size)",
+    "repeat_fixed (pixman_repeat_t repeat, pixman_fixed_t *c, pixman_fixed_t size)"
+)
+if "repeat_fixed (pixman_repeat_t repeat" not in source:
+    if signature not in source:
+        raise SystemExit("Pixman repeat helper source did not match expected 0.44.2 code")
+    source = source.replace(signature, signature + "\n\n" + fixed, 1)
+source = source.replace(
+    "repeat (PIXMAN_REPEAT_NORMAL, &vx,",
+    "repeat_fixed (PIXMAN_REPEAT_NORMAL, &vx,"
+)
+source = source.replace(
+    "repeat (PIXMAN_REPEAT_NORMAL, &vy,",
+    "repeat_fixed (PIXMAN_REPEAT_NORMAL, &vy,"
+)
+if "repeat_fixed (PIXMAN_REPEAT_NORMAL, &vx," not in source:
+    raise SystemExit("Pixman fixed-point vx calls were not patched")
+if "repeat_fixed (PIXMAN_REPEAT_NORMAL, &vy," not in source:
+    raise SystemExit("Pixman fixed-point vy calls were not patched")
+path.write_text(source)
+PY
+
 grep -q 'int32_t width1 = \*width' "$PIXMAN_INLINES"
 grep -q 'int32_t width2 = \*width' "$PIXMAN_INLINES"
-grep -q 'repeat (pixman_repeat_t repeat, pixman_fixed_t \*c, pixman_fixed_t size)' "$PIXMAN_INLINES"
+grep -q 'repeat_fixed (pixman_repeat_t repeat, pixman_fixed_t \*c, pixman_fixed_t size)' "$PIXMAN_INLINES"
 
 CROSS_FILE="$DEPS_BUILD/auroraos-meson-cross.ini"
 cat > "$CROSS_FILE" <<EOF
