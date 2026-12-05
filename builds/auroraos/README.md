@@ -21,7 +21,7 @@ export AURORA_SDK=/path/to/AuroraOS/sdk
 export AURORA_PORTLIBS="$PWD/builds/auroraos/portlibs"
 export PKG_CONFIG_PATH="$AURORA_PORTLIBS/lib/pkgconfig:$AURORA_PORTLIBS/share/pkgconfig"
 
-./builds/auroraos/build_portlibs.sh
+bash ./builds/auroraos/build_portlibs.sh
 
 cmake -S . -B build-auroraos -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE=builds/auroraos/arm946e-s-toolchain.cmake \
