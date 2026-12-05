@@ -16,7 +16,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--elf", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--name", default="easyrpg-player")
+    parser.add_argument("--name", default="EasyRPG")
     args = parser.parse_args()
 
     elf = Path(args.elf).resolve()
