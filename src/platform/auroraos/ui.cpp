@@ -12,6 +12,9 @@
 #include "bitmap.h"
 #include "keys.h"
 #include "pixel_format.h"
+#ifdef SUPPORT_AUDIO
+#include "audio.h"
+#endif
 
 AuroraUi::AuroraUi(int width, int height, const Game_Config& cfg)
     : BaseUi(cfg) {
@@ -25,6 +28,9 @@ AuroraUi::AuroraUi(int width, int height, const Game_Config& cfg)
     const auto format = format_B8G8R8A8_n().format();
     Bitmap::SetFormat(Bitmap::ChooseFormat(format));
     main_surface = Bitmap::Create(width, height, Color(0, 0, 0, 255));
+#ifdef SUPPORT_AUDIO
+    audio_ = std::make_unique<AuroraAudio>(cfg.audio);
+#endif
 }
 
 bool AuroraUi::ProcessEvents() {
@@ -111,6 +117,10 @@ void AuroraUi::ToggleStretch() {
 void AuroraUi::ToggleTouchUi() {
     touch_enabled_ = !touch_enabled_;
 }
+
+#ifdef SUPPORT_AUDIO
+AudioInterface& AuroraUi::GetAudio() { return *audio_; }
+#endif
 
 void AuroraUi::vGetConfig(Game_ConfigVideo& cfg) const {
     cfg.renderer.Lock("AuroraOS native software");
