@@ -678,6 +678,14 @@ elseif(PLAYER_TARGET_PLATFORM STREQUAL "3ds")
 		src/platform/3ds/ui.cpp
 		src/platform/3ds/ui.h)
 	target_link_libraries(${PROJECT_NAME} 3ds-assets)
+elseif(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
+	target_compile_definitions(${PROJECT_NAME} PUBLIC PLAYER_UI=AuroraUi PLAYER_AURORAOS)
+	target_include_directories(${PROJECT_NAME} PUBLIC ${AURORA_SDK}/include)
+	target_sources(${PROJECT_NAME} PRIVATE
+		src/platform/auroraos/clock.h
+		src/platform/auroraos/input_buttons.cpp
+		src/platform/auroraos/ui.cpp
+		src/platform/auroraos/ui.h)
 elseif(PLAYER_TARGET_PLATFORM STREQUAL "psvita")
 	include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
 	target_compile_definitions(${PROJECT_NAME} PUBLIC PLAYER_UI=Psp2Ui)
@@ -731,6 +739,9 @@ elseif(PLAYER_TARGET_PLATFORM STREQUAL "SDL1")
 		set(PLAYER_AUDIO_BACKEND "SDL1" CACHE STRING "Audio system to use. Options: SDL1 OFF")
 		set_property(CACHE PLAYER_AUDIO_BACKEND PROPERTY STRINGS SDL1 OFF)
 	endif()
+elseif(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
+	set(PLAYER_AUDIO_BACKEND "OFF" CACHE STRING "AuroraOS audio backend is not yet enabled")
+	set_property(CACHE PLAYER_AUDIO_BACKEND PROPERTY STRINGS OFF)
 else()
 	# Assuming that all platforms not targeting SDL have only one audio backend
 	set(PLAYER_AUDIO_BACKEND ${PLAYER_TARGET_PLATFORM} CACHE STRING
