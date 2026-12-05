@@ -113,10 +113,13 @@ bool decode_to_wave(const std::string& path, AudioDecoderBase& decoder,
 
     // The SDK halves sources above 32 kHz while loading. Downsample those
     // ourselves so pitch, track duration and loop speed remain deterministic.
-    const uint32_t output_rate = frequency > 32000
+    const uint32_t base_rate = frequency > 32000
         ? kPreferredRate : static_cast<uint32_t>(frequency);
     const int safe_pitch = std::max(50, std::min(200, pitch));
-    wave_rate = output_rate * static_cast<uint32_t>(safe_pitch) / 100;
+    wave_rate = std::min<uint32_t>(32000,
+        base_rate * static_cast<uint32_t>(safe_pitch) / 100);
+    const uint32_t resample_rate = std::max<uint32_t>(1,
+        wave_rate * 100 / static_cast<uint32_t>(safe_pitch));
 
     std::ofstream file(path.c_str(), std::ios::binary | std::ios::trunc);
     if (!file) return false;
@@ -187,18 +190,18 @@ bool decode_to_wave(const std::string& path, AudioDecoderBase& decoder,
             // Emit every output sample whose source position lies in the
             // segment [source_index, right_index).
             while (output_index * static_cast<uint64_t>(frequency) <
-                   right_index * output_rate) {
+                   right_index * resample_rate) {
                 const uint64_t position =
                     output_index * static_cast<uint64_t>(frequency);
                 const uint64_t base = source_index *
-                                      static_cast<uint64_t>(output_rate);
+                                      static_cast<uint64_t>(resample_rate);
                 const uint64_t fraction = position > base
                     ? position - base : 0;
                 const int64_t delta = static_cast<int64_t>(current) -
                                       previous;
                 const int32_t interpolated = previous + static_cast<int32_t>(
                     (delta * static_cast<int64_t>(fraction)) /
-                    static_cast<int64_t>(output_rate));
+                    static_cast<int64_t>(resample_rate));
                 if (!push_sample(interpolated)) {
                     failed = true;
                     break;
@@ -220,7 +223,7 @@ bool decode_to_wave(const std::string& path, AudioDecoderBase& decoder,
 
     const uint64_t total_source_frames = have_previous ? source_index + 1 : 0;
     const uint64_t target_frames =
-        (total_source_frames * output_rate) / static_cast<uint64_t>(frequency);
+        (total_source_frames * resample_rate) / static_cast<uint64_t>(frequency);
     while (!failed && output_index < target_frames) {
         if (!push_sample(last_sample)) failed = true;
         ++output_index;
@@ -254,6 +257,7 @@ AuroraAudio::~AuroraAudio() {
     snd_stop_music();
     snd_stop_sounds();
     snd_unload_all();
+    if (!bgm_path_.empty()) std::remove(bgm_path_.c_str());
 }
 
 int AuroraAudio::LoadWave(const std::string& path, size_t bytes) {
@@ -299,7 +303,9 @@ void AuroraAudio::BGM_Play(Filesystem_Stream::InputStream stream, int volume,
         return;
     }
     const std::string type = decoder->GetType();
-    const std::string path = std::string(app_dir()) + "/easyrpg-bgm.wav";
+    const std::string previous_path = bgm_path_;
+    const std::string path = std::string(app_dir()) +
+        "/easyrpg-bgm-" + std::to_string(++file_serial_) + ".wav";
     size_t bytes = 0;
     uint32_t sample_rate = kPreferredRate;
     if (!decode_to_wave(path, *decoder, pitch, bytes, sample_rate)) {
@@ -307,16 +313,23 @@ void AuroraAudio::BGM_Play(Filesystem_Stream::InputStream stream, int volume,
         return;
     }
 
-    // Only replace the current song once the new one has decoded successfully.
+    // Keep the previous file intact until the replacement has decoded and
+    // loaded successfully, so a failed change cannot break later BGM reloads.
+    const bool previous_active = bgm_active_;
     ClearPool();
     bgm_path_ = path;
     bgm_bytes_ = bytes;
     bgm_handle_ = LoadWave(bgm_path_, bgm_bytes_);
     if (bgm_handle_ < 0) {
-        bgm_active_ = false;
+        std::remove(path.c_str());
+        bgm_path_ = previous_path;
+        bgm_active_ = previous_active;
+        if (previous_active && !ReloadMusic()) bgm_active_ = false;
         Output::Warning("AuroraOS could not load the decoded music WAV.");
         return;
     }
+    if (!previous_path.empty() && previous_path != path)
+        std::remove(previous_path.c_str());
 
     bgm_type_ = type;
     bgm_volume_ = std::max(0, std::min(100, volume));
@@ -420,11 +433,17 @@ void AuroraAudio::SE_Play(std::unique_ptr<AudioSeCache> se, int volume,
         }
         if (se_handles_.size() >= kMaxSeHandles ||
             pool_bytes_ + bytes > kAudioPoolBudget) {
+            const bool restore_music = bgm_active_;
             ClearPool();
-            if (bgm_active_ && !ReloadMusic()) {
+            if (restore_music && !ReloadMusic()) {
                 bgm_active_ = false;
                 Output::Warning("AuroraOS could not restore music after clearing the sound pool.");
             }
+        }
+        if (pool_bytes_ + bytes > kAudioPoolBudget) {
+            std::remove(path.c_str());
+            Output::Warning("AuroraOS sound effect does not fit alongside the current music.");
+            return;
         }
         handle = LoadWave(path, bytes);
         std::remove(path.c_str());
