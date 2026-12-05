@@ -152,6 +152,8 @@ Platform::Directory::Directory(const std::string& name) {
 	dir_handle = FindFirstFileW(wname.c_str(), &entry);
 #elif defined(__vita__)
 	dir_handle = ::sceIoDopen(name.empty() ? "." : name.c_str());
+#elif defined(PLAYER_AURORAOS)
+	dir_handle = ::fs_dir_open(name.empty() ? "." : name.c_str());
 #else
 	dir_handle = ::opendir(name.empty() ? "." : name.c_str());
 #endif
@@ -166,6 +168,9 @@ bool Platform::Directory::Read() {
 	assert(dir_handle >= 0);
 
 	valid_entry = ::sceIoDread(dir_handle, &entry) > 0;
+#elif defined(PLAYER_AURORAOS)
+	assert(dir_handle);
+	valid_entry = ::fs_dir_read(dir_handle, &entry);
 #elif defined(_WIN32)
 	assert(dir_handle != INVALID_HANDLE_VALUE);
 
@@ -191,6 +196,8 @@ std::string Platform::Directory::GetEntryName() const {
 
 #if defined(__vita__)
 	return entry.d_name;
+#elif defined(PLAYER_AURORAOS)
+	return entry.name;
 #elif defined(_WIN32)
 	return Utils::FromWideString(entry.cFileName);
 #else
@@ -217,6 +224,8 @@ Platform::FileType Platform::Directory::GetEntryType() const {
 #if defined(__vita__)
 	return SCE_S_ISREG(entry.d_stat.st_mode) ? FileType::File :
 			SCE_S_ISDIR(entry.d_stat.st_mode) ? FileType::Directory : FileType::Other;
+#elif defined(PLAYER_AURORAOS)
+	return entry.is_dir ? FileType::Directory : FileType::File;
 #elif defined(_WIN32)
 	int attribs = entry.dwFileAttributes;
 	if (attribs == INVALID_FILE_ATTRIBUTES) {
@@ -240,6 +249,9 @@ void Platform::Directory::Close() {
 #elif defined(__vita__)
 		::sceIoDclose(dir_handle);
 		dir_handle = -1;
+#elif defined(PLAYER_AURORAOS)
+		::fs_dir_close(dir_handle);
+		dir_handle = nullptr;
 #else
 		::closedir(dir_handle);
 		dir_handle = nullptr;
