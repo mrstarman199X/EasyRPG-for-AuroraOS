@@ -8,7 +8,7 @@ and input APIs, Aurora filesystem calls, and the PCM sound service.
 
 The repository includes an Actions workflow for this target. It prepares the
 ARM946E-S static dependencies, builds liblcf from its current upstream `master` branch (needed for the Maniac save fields used by this Player revision),
-compiles the C++17 Player, and packages `easyrpg-player.bin` as an AuroraOS
+compiles the C++17 Player, and packages `EasyRPG.bin` as an AuroraOS
 C-SDK app. A successful workflow publishes the app as an artifact.
 
 For a manual build, use a devkitPro devkitARM environment and the AuroraOS
@@ -40,9 +40,8 @@ cmake --build build-auroraos --target easyrpg-player-bin
 ```
 
 The output is `build-auroraos/easyrpg-player.bin`. Copy it to
-`SD:/Aurora/Apps/C/`; its private data directory is created by AuroraOS.
-Place an RPG Maker 2000/2003 project (including `RPG_RT.ldb` and
-`RPG_RT.lmt`) in that directory.
+`SD:/Aurora/Apps/C/`; AuroraOS creates the app data directory `SD:/Aurora/Apps/C/EasyRPG/` on first launch.
+Place each complete RPG Maker 2000/2003 game folder directly inside `SD:/Aurora/Apps/C/EasyRPG/`. Each game folder should contain `RPG_RT.ldb` and `RPG_RT.lmt`; the in-app browser lists those folders.
 
 ## Current target profile and limitations
 
@@ -52,9 +51,7 @@ Place an RPG Maker 2000/2003 project (including `RPG_RT.ldb` and
 - liblcf XML support, FreeType/HarfBuzz, LZH archives and nlohmann JSON are
   disabled in this profile. Standard binary RPG Maker 2000/2003 game data is
   the intended input.
-- The top screen shows the full game view. The bottom screen enlarges the
-  lower half of the game canvas so dialogue and battle windows are easier to
-  read; touch coordinates map back into that lower portion.
+- Display layout and bottom-screen behavior are being held unchanged while the related OFF port work is completed.
 - Audio is decoded in bounded chunks into mono PCM WAV files and loaded into
   Aurora's separate 10 MB sound pool. Tracks/effects are limited to an 8 MB
   budget. The SDK does not provide streaming callbacks, a true pause/seek API,
