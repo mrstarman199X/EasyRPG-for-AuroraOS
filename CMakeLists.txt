@@ -743,9 +743,6 @@ elseif(PLAYER_TARGET_PLATFORM STREQUAL "SDL1")
 		set(PLAYER_AUDIO_BACKEND "SDL1" CACHE STRING "Audio system to use. Options: SDL1 OFF")
 		set_property(CACHE PLAYER_AUDIO_BACKEND PROPERTY STRINGS SDL1 OFF)
 	endif()
-elseif(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
-	set(PLAYER_AUDIO_BACKEND "OFF" CACHE STRING "AuroraOS audio backend is not yet enabled")
-	set_property(CACHE PLAYER_AUDIO_BACKEND PROPERTY STRINGS OFF)
 else()
 	# Assuming that all platforms not targeting SDL have only one audio backend
 	set(PLAYER_AUDIO_BACKEND ${PLAYER_TARGET_PLATFORM} CACHE STRING
@@ -772,7 +769,11 @@ elseif(PLAYER_AUDIO_BACKEND STREQUAL "AESND")
 		src/platform/wii/audio.h)
 	target_compile_definitions(${PROJECT_NAME} PUBLIC AUDIO_AESND)
 elseif(PLAYER_AUDIO_BACKEND STREQUAL ${PLAYER_TARGET_PLATFORM})
-
+	if(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
+		target_sources(${PROJECT_NAME} PRIVATE
+			src/platform/auroraos/audio.cpp
+			src/platform/auroraos/audio.h)
+	endif()
 elseif(PLAYER_AUDIO_BACKEND STREQUAL "OFF")
 	set(PLAYER_HAS_AUDIO OFF)
 else()
