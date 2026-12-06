@@ -4,6 +4,7 @@
 #include <aurora_app.h>
 #include <zlib.h>
 #include <cstdio>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <utility>
