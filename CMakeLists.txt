@@ -1406,6 +1406,7 @@ elseif(PLAYER_CONSOLE_PORT AND NOT PLAYER_TARGET_PLATFORM STREQUAL "libretro")
 			DESTINATION . COMPONENT wiiu)
 		set(CPACK_PLATFORM "wiiu")
 	elseif(PLAYER_TARGET_PLATFORM STREQUAL "AuroraOS")
+		target_compile_definitions(${PROJECT_NAME} PRIVATE OFF_AURORAOS_BUILD=1)
 		find_package(Python3 COMPONENTS Interpreter REQUIRED)
 		set(AURORA_RUNTIME_CMAKE "${CMAKE_CURRENT_BINARY_DIR}/aurora-runtime-objects.cmake")
 		execute_process(
