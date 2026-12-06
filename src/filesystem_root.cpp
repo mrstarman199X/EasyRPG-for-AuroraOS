@@ -62,7 +62,7 @@ FilesystemView RootFilesystem::Create(std::string_view path) const {
 		std::string offset_text(path.substr(0, separator));
 		char* end = nullptr;
 		const unsigned long parsed = std::strtoul(offset_text.c_str(), &end, 10);
-		if (!end || *end != '\\0' || parsed > std::numeric_limits<uint32_t>::max()) {
+		if (!end || *end != '\0' || parsed > std::numeric_limits<uint32_t>::max()) {
 			return {};
 		}
 		std::string executable(path.substr(separator + 1));
