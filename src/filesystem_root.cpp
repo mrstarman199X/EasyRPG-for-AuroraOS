@@ -16,7 +16,10 @@
  */
 
 #include "filesystem_root.h"
+#include "filesystem_zip.h"
 #include "output.h"
+#include <cstdlib>
+#include <limits>
 
 #if defined(__ANDROID__) && !defined(USE_LIBRETRO)
 #  include "platform/android/filesystem_apk.h"
@@ -47,6 +50,30 @@ RootFilesystem::RootFilesystem() : Filesystem("", FilesystemView()) {
 }
 
 FilesystemView RootFilesystem::Create(std::string_view path) const {
+	// OFF AuroraOS packages store the original game ZIP after the native app
+	// payload. Mount it in place; do not unpack hundreds of game files on disk.
+	constexpr std::string_view embedded_ns = "offzip://";
+	if (StartsWith(path, embedded_ns)) {
+		path.remove_prefix(embedded_ns.size());
+		const auto separator = path.find('|');
+		if (separator == std::string_view::npos || separator == 0 || separator + 1 >= path.size()) {
+			return {};
+		}
+		std::string offset_text(path.substr(0, separator));
+		char* end = nullptr;
+		const unsigned long parsed = std::strtoul(offset_text.c_str(), &end, 10);
+		if (!end || *end != '\\0' || parsed > std::numeric_limits<uint32_t>::max()) {
+			return {};
+		}
+		std::string executable(path.substr(separator + 1));
+		const auto& native = *fs_list.back().second;
+		auto embedded = std::make_shared<ZipFilesystem>(
+				executable, native.Subtree(""), "", static_cast<uint32_t>(parsed));
+		if (!embedded->IsValid()) {
+			return {};
+		}
+		return embedded->Subtree("OFF.fr");
+	}
 	if (StartsWith(path, root_ns)) {
 		// Debug feature: root:// is a pseudo namespace
 		// Shows a list of all namespaces in the Game Browser
