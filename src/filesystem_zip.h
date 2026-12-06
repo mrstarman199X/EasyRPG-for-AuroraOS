@@ -37,7 +37,7 @@ public:
 	 * @param parent_fs Filesystem used to create handles on the zip file
 	 * @param encoding Encoding to use, use empty string for autodetection
 	 */
-	ZipFilesystem(std::string base_path, FilesystemView parent_fs, std::string_view encoding = "");
+	ZipFilesystem(std::string base_path, FilesystemView parent_fs, std::string_view encoding = "", uint32_t archive_offset = 0);
 
 protected:
 	/**
@@ -70,6 +70,7 @@ private:
 	std::vector<std::pair<std::string, ZipEntry>> zip_entries;
 	std::vector<std::pair<std::string, ZipEntry>> zip_entries_cp437;
 	std::string encoding;
+	uint32_t archive_offset = 0;
 	mutable Filesystem_Stream::InputStream zip_is;
 	mutable std::vector<char> filename_buffer;
 };
