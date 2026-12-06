@@ -34,7 +34,7 @@ static bool get_embedded_archive_offset(const char* executable, uint32_t& offset
     bool ok = length >= 16 &&
         std::fseek(file, length - 16, SEEK_SET) == 0 &&
         std::fread(footer, 1, sizeof(footer), file) == sizeof(footer) &&
-        std::memcmp(footer, "OFFPK01\\0", 8) == 0;
+        std::memcmp(footer, "OFFPK01\0", 8) == 0;
     std::fclose(file);
     if (!ok) return false;
     offset = read_le32(footer + 8);
