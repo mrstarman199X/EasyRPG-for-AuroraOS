@@ -1424,7 +1424,7 @@ elseif(PLAYER_CONSOLE_PORT AND NOT PLAYER_TARGET_PLATFORM STREQUAL "libretro")
 				--build-dir "${CMAKE_CURRENT_BINARY_DIR}/aurora-sdk-runtime"
 				--cmake-out "${AURORA_RUNTIME_CMAKE}"
 				--icon "${CMAKE_CURRENT_BINARY_DIR}/auroraos-easyrpg.icon"
-				--name "EasyRPG"
+				--name "OFF"
 			RESULT_VARIABLE AURORA_RUNTIME_RESULT)
 		if(NOT AURORA_RUNTIME_RESULT EQUAL 0)
 			message(FATAL_ERROR "Could not prepare AuroraOS SDK runtime objects")
@@ -1455,7 +1455,7 @@ elseif(PLAYER_CONSOLE_PORT AND NOT PLAYER_TARGET_PLATFORM STREQUAL "libretro")
 			OUTPUT_NAME "easyrpg-player"
 			SUFFIX ".elf")
 
-		set(AURORA_APP_BIN "${CMAKE_CURRENT_BINARY_DIR}/EasyRPG.bin")
+		set(AURORA_APP_BIN "${CMAKE_CURRENT_BINARY_DIR}/OFF.bin")
 		add_custom_command(OUTPUT "${AURORA_APP_BIN}"
 			COMMAND ${Python3_EXECUTABLE}
 				${CMAKE_CURRENT_SOURCE_DIR}/builds/auroraos/package_app.py
