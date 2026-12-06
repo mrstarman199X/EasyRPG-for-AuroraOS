@@ -52,8 +52,8 @@ static std::string normalize_path(std::string_view path) {
 	return inner_path;
 }
 
-ZipFilesystem::ZipFilesystem(std::string base_path, FilesystemView parent_fs, std::string_view enc) :
-	Filesystem(base_path, parent_fs) {
+ZipFilesystem::ZipFilesystem(std::string base_path, FilesystemView parent_fs, std::string_view enc, uint32_t archive_offset) :
+	Filesystem(base_path, parent_fs), archive_offset(archive_offset) {
 	zip_is = parent_fs.OpenInputStream(GetPath());
 	if (!zip_is) {
 		return;
@@ -82,7 +82,7 @@ ZipFilesystem::ZipFilesystem(std::string base_path, FilesystemView parent_fs, st
 	}
 
 	if (encoding.empty()) {
-		zip_is.seekg(central_directory_offset);
+		zip_is.seekg(static_cast<std::streamoff>(archive_offset) + central_directory_offset);
 		std::stringstream filename_guess;
 
 		// Guess the encoding first
@@ -131,7 +131,7 @@ ZipFilesystem::ZipFilesystem(std::string base_path, FilesystemView parent_fs, st
 	bool enc_is_utf8 = encoding == "UTF-8";
 
 	zip_is.clear();
-	zip_is.seekg(central_directory_offset);
+	zip_is.seekg(static_cast<std::streamoff>(archive_offset) + central_directory_offset);
 
 	lcf::Encoder detected_encoder(encoding);
 	lcf::Encoder cp437_encoder("437");
@@ -285,6 +285,7 @@ bool ZipFilesystem::ReadCentralDirectoryEntry(std::istream& zipfile, std::string
 	zipfile.seekg(8, std::ios_base::cur); // Jump over currently not needed entries
 	zipfile.read(reinterpret_cast<char*>(&entry.fileoffset), sizeof(uint32_t));
 	Utils::SwapByteOrder(entry.fileoffset);
+	entry.fileoffset += archive_offset;
 	if (filename_buffer.capacity() < filepath_length + 1u) {
 		filename_buffer.resize(filepath_length + 1u);
 	}
