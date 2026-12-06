@@ -75,7 +75,7 @@
 #include "version.h"
 #include "game_quit.h"
 #include "scene_settings.h"
-#include "scene_title.h"
+#include "scene_logo.h"
 #include "instrumentation.h"
 #include "transition.h"
 #include <lcf/scope_guard.h>
@@ -213,7 +213,7 @@ void Player::Init(std::vector<std::string> args) {
 void Player::Run() {
 	Instrumentation::Init("EasyRPG-Player");
 
-	Scene::Push(std::make_shared<Scene_Title>());
+	Scene::Push(std::make_shared<Scene_Logo>());
 	Graphics::UpdateSceneCallback();
 
 	reset_flag = false;
