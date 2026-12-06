@@ -69,6 +69,7 @@
 #include <lcf/reader_lcf.h>
 #include <lcf/reader_util.h>
 #include "scene_battle.h"
+#include "scene_title.h"
 #include "scene_logo.h"
 #include "scene_map.h"
 #include "utils.h"
